@@ -212,6 +212,23 @@ h1,h2,h3,p,figure{margin-top:0}
 .contact-value{flex:1;font-family:var(--serif);font-weight:600;font-size:clamp(1.15rem,2.3vw,1.36rem);letter-spacing:-.01em;overflow-wrap:anywhere}
 .contact-arrow{flex:none;width:18px;height:18px;color:var(--muted);transition:transform .18s ease,color .18s ease}
 .contact:hover .contact-arrow{transform:translate(3px,-3px);color:var(--accent)}
+.contact-value small{display:block;margin-top:3px;font-family:var(--sans);font-weight:500;font-size:.8rem;line-height:1.35;letter-spacing:0;color:var(--muted)}
+button.contact{width:100%;background:none;border:0;font:inherit;color:inherit;text-align:left;cursor:pointer;-webkit-appearance:none;appearance:none}
+.contact-copyicon{flex:none;width:18px;height:18px;color:var(--muted);transition:color .18s ease}
+button.contact:hover .contact-copyicon{color:var(--accent)}
+button.contact:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+
+/* ---------- toast ---------- */
+.toast{
+  position:fixed;left:50%;bottom:96px;transform:translate(-50%,12px);z-index:80;
+  max-width:calc(100% - 32px);padding:12px 18px;border-radius:12px;
+  background:var(--ink);color:var(--paper-hi);font-size:.92rem;line-height:1.35;text-align:center;
+  box-shadow:0 14px 34px rgba(21,35,58,.25);
+  opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;
+}
+.toast.is-on{opacity:1;transform:translate(-50%,0)}
+@media (min-width:761px){.toast{bottom:28px}}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}}
 
 /* ---------- footer ---------- */
 .footer{border-top:1px solid var(--line);padding:26px 0 34px;font-size:.87rem;color:var(--muted)}
@@ -397,16 +414,16 @@ h1,h2,h3,p,figure{margin-top:0}
           <span class="contact-value">e.korovkin2020</span>
           <svg class="contact-arrow" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M5 13L13 5M13 5H6M13 5V12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </a>
-        <a class="contact" href="tel:+79667040535">
+        <a class="contact" id="contact-vcard" href="egor-korovkin.vcf" type="text/vcard" aria-label="Добавить телефон в контакты: Егор Коровкин, 8 966 704-05-35">
           <span class="contact-label">Телефон</span>
-          <span class="contact-value">8 966 704-05-35</span>
+          <span class="contact-value">8 966 704-05-35<small>нажми, чтобы добавить в контакты</small></span>
           <svg class="contact-arrow" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M5 13L13 5M13 5H6M13 5V12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </a>
-        <a class="contact" href="tel:+79667040535">
+        <button class="contact" type="button" id="copy-max" data-copy="9667040535" aria-label="Скопировать номер телефона для MAX: 9667040535">
           <span class="contact-label">MAX</span>
-          <span class="contact-value">по номеру телефона</span>
-          <svg class="contact-arrow" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M5 13L13 5M13 5H6M13 5V12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </a>
+          <span class="contact-value">по номеру телефона<small>нажми, чтобы скопировать номер</small></span>
+          <svg class="contact-copyicon" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="6.5" y="6.5" width="7.5" height="7.5" rx="1.6" stroke="currentColor" stroke-width="1.5"/><path d="M4 11.2V4.6C4 4 4.4 3.6 5 3.6H11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </button>
       </div>
     </div>
   </section>
@@ -424,6 +441,52 @@ h1,h2,h3,p,figure{margin-top:0}
   <a class="btn btn-accent" href="https://t.me/egoruchin" target="_blank" rel="noopener">Telegram</a>
   <a class="btn btn-ghost" href="tel:+79667040535">Позвонить</a>
 </div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  var btn = document.getElementById('copy-max');
+  var toast = document.getElementById('toast');
+  var timer;
+  function show(text) {
+    toast.textContent = text;
+    toast.classList.add('is-on');
+    clearTimeout(timer);
+    timer = setTimeout(function () { toast.classList.remove('is-on'); }, 2800);
+  }
+  function fallbackCopy(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) { return false; }
+  }
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(function () { return true; },
+        function () { return fallbackCopy(text); });
+    }
+    return Promise.resolve(fallbackCopy(text));
+  }
+  if (btn) {
+    btn.addEventListener('click', function () {
+      var value = btn.getAttribute('data-copy') || '9667040535';
+      copyText(value).then(function (ok) {
+        show(ok ? 'Номер скопирован: 9667040535. Вставь его в MAX.' : 'Скопируй номер вручную: 9667040535');
+      });
+    });
+  }
+})();
+</script>
 
 </body>
 </html>
