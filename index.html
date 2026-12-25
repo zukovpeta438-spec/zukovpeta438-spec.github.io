@@ -172,6 +172,9 @@ h1,h2,h3,p,figure{margin-top:0}
 .fact + .fact{border-left:1px solid var(--line);padding-left:26px}
 .fact-n{flex:none;font-family:var(--serif);font-style:italic;font-weight:600;font-size:1.3rem;line-height:1.35;color:var(--accent)}
 .fact p{margin:0;font-size:.97rem;line-height:1.5;color:var(--ink-2);max-width:23em}
+.fact p a{color:var(--accent);font-weight:600;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:rgba(180,68,31,.45);transition:color .18s ease,text-decoration-color .18s ease}
+.fact p a:hover{color:var(--accent-dark);text-decoration-color:var(--accent)}
+.fact p a:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:2px}
 
 /* ---------- method ---------- */
 .method{padding:clamp(56px,7vw,100px) 0 clamp(40px,5vw,64px)}
@@ -331,7 +334,7 @@ button.contact:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
     <div class="wrap facts-grid">
       <div class="fact"><span class="fact-n">01</span><p>Сдал ЕГЭ по математике на 84 балла</p></div>
       <div class="fact"><span class="fact-n">02</span><p>Студент 2 курса УрФУ, направление «Мировая экономика и международный бизнес»</p></div>
-      <div class="fact"><span class="fact-n">03</span><p>Участник проекта «Поколение»</p></div>
+      <div class="fact"><span class="fact-n">03</span><p>Участник проекта <a href="https://pokolenie.info/" target="_blank" rel="noopener noreferrer">«Поколение»</a></p></div>
     </div>
   </section>
 
